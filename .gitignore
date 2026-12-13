@@ -1,0 +1,4 @@
+.pio/
+*.exe
+*.pdb
+__pycache__/
