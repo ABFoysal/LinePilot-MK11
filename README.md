@@ -1,43 +1,42 @@
-# LinePilot-MK11 · Six-sensor line follower
+# LinePilot-MK11 · Line-following robot
 
-A differential-drive robot estimates the position of a black stripe and steers by changing the speed of each wheel.
+A reconstructed controller for a university contest robot uses six reflectance sensors to estimate stripe position and steer two motors independently.
 
-## Hardware and software
+**Arduino Uno · L298N · PlatformIO**
 
-Arduino Uno, six analog reflectance sensors, L298N bridge, two DC motors and PlatformIO.
+![Reconstructed wiring. A buck converter supplies logic separately from the motor rail.](Hardware/schematic.svg)
 
-## Working principle
-
-The controller normalizes each sensor using its EEPROM calibration and calculates a weighted position. At 100 Hz, a PID controller turns that error into a bounded steering command.
-
-## System design
-
-Mount the sensors 10 mm apart. The bridge enables have pull-downs so the motors stay off during reset. See [power, calibration and recovery](Hardware/commissioning.md).
+*Reconstructed wiring. A buck converter supplies logic separately from the motor rail.*
 
 ## Results
 
-In the synthetic 500-step run the line shifts at 2.5 s. The final error is 0.00113 sensor spacings. The graph also shows the two wheel commands.
+The synthetic plant shifts the stripe at 2.5 s. Across 500 updates the controller recovers to a final error of 0.00113 sensor pitches. The two wheel commands show how steering corrects the error.
 
-![Synthetic tracking error and wheel commands after a lateral step](Results/response.png)
+![Simulated lateral error and signed motor commands. No encoder measurements.](Results/response.png)
 
-## Project files
+*Simulated lateral error and signed motor commands. No encoder measurements.*
+
+## Key specifications
+
+| Parameter | Design basis |
+|---|---|
+| Sensor geometry | Six channels at 10 mm pitch, A0–A5 |
+| Calibration | Five seconds, at least 120 ADC counts per channel |
+| Controller | 100 Hz nominal, steering limited to ±170 PWM units |
+| Recovery | 700 ms limit after the last valid reading |
+
+## Working principle
+
+Each channel is normalized against its stored light and dark readings. A weighted centroid gives position. Proportional action steers toward the stripe, integral action compensates persistent bias and filtered derivative action damps rapid changes. The bridge enables have pull-downs to inhibit motion at reset.
+
+## Engineering files
 
 [Controller](Firmware/src/control.h) · [Wiring](Hardware/schematic.svg) · [BOM](Hardware/bom.csv) · [Samples](Results/response.csv) · [Build log](Results/build.log)
 
-## How to run
+[Build configuration](Firmware/platformio.ini) · [Host tests](Tests/) · [power, calibration and recovery](Hardware/commissioning.md)
 
-Host tests use Python 3.12 and GCC or Zig 0.14.1. Install PlatformIO for the firmware build.
+[Reproduction instructions](Docs/reproduce.md) · [Automated checks](.github/workflows/checks.yml)
 
-```powershell
-python -m pip install -r requirements.txt
-pio run -d Firmware
-python Tests/verify.py
-```
+## Verification and limitations
 
-With wheels raised, use a 115200 baud terminal. Send `c` and sweep both surfaces for five seconds. Confirm READY after reset. Use `g` to start and `s` to stop.
-
-## Validation status and limitations
-
-Reconstructed from an earlier robot. Host checks cover loss of the line at 699 and 700 ms and clock rollover. Wheel slip, motor current and physical tracking remain unmeasured.
-
-[Automated checks](.github/workflows/checks.yml) · [Tests](Tests/)
+The original robot was built for a contest. Its original engineering files are unavailable. The reconstructed AVR build and host tests cover loss of line and timer rollover. Motor current, grip and real tracking error remain unmeasured on this revision.
