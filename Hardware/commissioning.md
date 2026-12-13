@@ -1,0 +1,26 @@
+# Six-sensor line follower — engineering notes
+
+[Project overview](../README.md)
+
+Run commands from the repository root unless a different folder is specified.
+
+## Assembly
+Use the [parts list](../Hardware/bom.csv) and add a two-wheel chassis, caster, battery holder and wiring. Match the motors to the supply after bridge drop and check stall current before assembly. Design target below 0.8 A per channel at stall. Use a heatsinked module with flyback diodes. Remove ENA, ENB and regulator enable jumpers. Fit the 10 kΩ pull-downs at the enables, C1 at VS and C2/C3 at the motors. Return motor current directly to supply ground. Feed the buck through the Uno USB connector and substitute PC USB during commissioning. Check 5 V at the logic rail under load. Budget 50 mA for Uno, 6 × 20 mA for sensors and 50 mA for bridge logic, subject to component checks.
+
+Mount sensors left to right on 10 mm centers about 30 mm forward of the axle. Start with a 15 mm black stripe. Use analog outputs that increase on black.
+
+## Build and commission
+Run `pio run -d Firmware` from the repository root, then `pio run -d Firmware -t upload` with wheels raised. Open a 115200 baud serial terminal. Send c and sweep all sensors over both surfaces for five seconds. Each span must reach 120 ADC counts. Check READY after reset to verify EEPROM persistence. Invalid data or checksum inhibits starting. Send g on the stripe and s to stop. Confirm forward polarity, faster left wheel for rightward tape and vice versa. Remove tape and check that the pivot stops after 700 ms and requires g to restart. Test at low speed on the floor before tuning.
+
+## Control and evidence
+At nominal 100 Hz, subtract each minimum and divide by span. Ignore weights below 0.15 and reject total outside 0.5–4.5. Divide the first moment by total weight. Positive error lies to the right. Gains in PWM units per pitch are 68 proportional, 9 per second integral and 1.15 seconds derivative. Filter derivative with a 30 ms time constant. Limit the integrator to ±32 and steering to ±170. A wide intersection can trigger recovery. No encoder feedback is assumed.
+
+Run `zig c++ -nostdlib++ Tests/check.cpp -o check.exe` then `./check.exe > Results/response.csv` in PowerShell 7. The synthetic plant filters 0.028 times the wheel command difference with a 0.1 update fraction every 10 ms. The test applies a lateral step at 2.5 s. It checks sign and convergence under this assumed model only. Regenerate wiring with `python Tools/schematic.py`.
+
+![Synthetic step response](../Results/response.png)
+
+[Local build log](../Results/build.log). This revision has not been tested on physical hardware.
+
+## Recovery boundary
+
+After losing a previously tracked stripe, reacquisition must occur before 700 ms from the last valid sample. A valid sample at or beyond that deadline leaves drive disabled until a new start command. Host checks exercise 699 ms, 700 ms and 32-bit clock rollover. The timeout is evaluated during a control update. It cannot stop a processor that has stalled completely.

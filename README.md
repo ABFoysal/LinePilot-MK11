@@ -1,51 +1,43 @@
-# LinePilot-MK11
+# LinePilot-MK11 · Six-sensor line follower
 
-**Six-sensor line-following robot**
+A differential-drive robot estimates the position of a black stripe and steers by changing the speed of each wheel.
 
-Arduino Uno, L298N, PID control and EEPROM calibration.
+## Hardware and software
 
-![Six-sensor line-following robot — project output](response.png)
+Arduino Uno, six analog reflectance sensors, L298N bridge, two DC motors and PlatformIO.
 
-Synthetic control response; firmware compiled, reconstructed hardware not bench-tested.
+## Working principle
+
+The controller normalizes each sensor using its EEPROM calibration and calculates a weighted position. At 100 Hz, a PID controller turns that error into a bounded steering command.
+
+## System design
+
+Mount the sensors 10 mm apart. The bridge enables have pull-downs so the motors stay off during reset. See [power, calibration and recovery](Hardware/commissioning.md).
+
+## Results
+
+In the synthetic 500-step run the line shifts at 2.5 s. The final error is 0.00113 sensor spacings. The graph also shows the two wheel commands.
+
+![Synthetic tracking error and wheel commands after a lateral step](Results/response.png)
 
 ## Project files
 
-[Firmware](src/) · [Wiring](schematic.svg) · [BOM](bom.csv) · [Response data](response.csv) · [Build log](build.log)
+[Controller](Firmware/src/control.h) · [Wiring](Hardware/schematic.svg) · [BOM](Hardware/bom.csv) · [Samples](Results/response.csv) · [Build log](Results/build.log)
 
-<details>
-<summary>Technical notes, build instructions and validation</summary>
+## How to run
 
-Abul Bashar Foysal · ATmega328P differential-drive line follower
+Host tests use Python 3.12 and GCC or Zig 0.14.1. Install PlatformIO for the firmware build.
 
-Reconstruction from a previous build. This revision has no bench data.
+```powershell
+python -m pip install -r requirements.txt
+pio run -d Firmware
+python Tests/verify.py
+```
 
-![Module wiring](schematic.svg)
+With wheels raised, use a 115200 baud terminal. Send `c` and sweep both surfaces for five seconds. Confirm READY after reset. Use `g` to start and `s` to stop.
 
-## Assembly
-Use the [parts list](bom.csv) and add a two-wheel chassis, caster, battery holder and wiring. Match the motors to the supply after bridge drop and check stall current before assembly. Design target below 0.8 A per channel at stall. Use a heatsinked module with flyback diodes. Remove ENA, ENB and regulator enable jumpers. Fit the 10 kΩ pull-downs at the enables, C1 at VS and C2/C3 at the motors. Return motor current directly to supply ground. Feed the buck through the Uno USB connector and substitute PC USB during commissioning. Check 5 V at the logic rail under load. Budget 50 mA for Uno, 6 × 20 mA for sensors and 50 mA for bridge logic, subject to component checks.
+## Validation status and limitations
 
-Mount sensors left to right on 10 mm centers about 30 mm forward of the axle. Start with a 15 mm black stripe. Use analog outputs that increase on black.
+Reconstructed from an earlier robot. Host checks cover loss of the line at 699 and 700 ms and clock rollover. Wheel slip, motor current and physical tracking remain unmeasured.
 
-## Build and commission
-Run `pio run` here, then `pio run -t upload` with wheels raised. Open a 115200 baud serial terminal. Send c and sweep all sensors over both surfaces for five seconds. Each span must reach 120 ADC counts. Check READY after reset to verify EEPROM persistence. Invalid data or checksum inhibits starting. Send g on the stripe and s to stop. Confirm forward polarity, faster left wheel for rightward tape and vice versa. Remove tape and check that the pivot stops after 700 ms and requires g to restart. Test at low speed on the floor before tuning.
-
-## Control and evidence
-At nominal 100 Hz, subtract each minimum and divide by span. Ignore weights below 0.15 and reject total outside 0.5–4.5. Divide the first moment by total weight. Positive error lies to the right. Gains in PWM units per pitch are 68 proportional, 9 per second integral and 1.15 seconds derivative. Filter derivative with a 30 ms time constant. Limit the integrator to ±32 and steering to ±170. A wide intersection can trigger recovery. No encoder feedback is assumed.
-
-Run `zig c++ -nostdlib++ tests/check.cpp -o check.exe` then `./check.exe > response.csv` in PowerShell 7. The synthetic plant filters 0.028 times the wheel command difference with a 0.1 update fraction every 10 ms. The test applies a lateral step at 2.5 s. It checks sign and convergence under this assumed model only. Regenerate wiring with `python tests/schematic.py`.
-
-![Synthetic step response](response.png)
-
-## Validation evidence
-
-[Local build log](build.log). This revision has not been tested on physical hardware.
-
-### Recovery boundary
-
-After losing a previously tracked stripe, reacquisition must occur before 700 ms from the last valid sample. A valid sample at or beyond that deadline leaves drive disabled until a new start command. Host checks exercise 699 ms, 700 ms and 32-bit clock rollover. The timeout is evaluated during a control update. It cannot stop a processor that has stalled completely.
-
-## Source checks
-
-Install Python 3.12 or later and a host GCC toolchain or Zig 0.14.1. Run `python verify.py` in this directory. The [GitHub workflow](.github/workflows/checks.yml) runs the same host checks. Hardware verification is separate.
-
-</details>
+[Automated checks](.github/workflows/checks.yml) · [Tests](Tests/)

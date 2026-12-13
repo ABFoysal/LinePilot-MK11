@@ -1,4 +1,4 @@
-#include "../src/control.h"
+#include "../Firmware/src/control.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
