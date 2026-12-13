@@ -1,6 +1,7 @@
 #include "../src/control.h"
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 int main(){
     Calibration c={};
     uint16_t a[6]={};
@@ -25,6 +26,14 @@ int main(){
     assert(q.step(false,0,100).left==90);
     assert(q.step(false,0,684).right==0);
     assert(q.step(true,0,700).left==0);
+    Controller late;
+    late.step(true,1,100);
+    late.step(false,0,110);
+    assert(late.step(true,0,800).left==0 && late.locked);
+    Controller just_in_time;
+    just_in_time.step(true,1,100);
+    just_in_time.step(false,0,110);
+    assert(just_in_time.step(true,0,799).left==150);
     Controller r;
     double e=1.8, rate=0;
     puts("seconds,error_pitch,left_pwm,right_pwm");

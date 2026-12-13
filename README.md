@@ -23,3 +23,11 @@ Run `zig c++ -nostdlib++ tests/check.cpp -o check.exe` then `./check.exe > respo
 ## Validation evidence
 
 [Local build log](build.log). This revision has not been tested on physical hardware.
+
+### Recovery boundary
+
+After losing a previously tracked stripe, reacquisition must occur before 700 ms from the last valid sample. A valid sample at or beyond that deadline leaves drive disabled until a new start command. Host checks exercise 699 ms, 700 ms and 32-bit clock rollover. The timeout is evaluated during a control update. It cannot stop a processor that has stalled completely.
+
+## Source checks
+
+Install Python 3.12 or later and a host GCC toolchain or Zig 0.14.1. Run `python verify.py` in this directory. The [GitHub workflow](.github/workflows/checks.yml) runs the same host checks. Hardware verification is separate.

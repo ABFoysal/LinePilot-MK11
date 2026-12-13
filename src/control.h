@@ -35,6 +35,8 @@ struct Controller {
     uint32_t last=0;
     Drive step(bool visible,float x,uint32_t now){
         if(locked) return {0,0};
+        // A late valid sample must not restart a timed-out recovery.
+        if(seen && !tracking && now-last>=700){locked=true;return {0,0};}
         if(!visible){
             tracking=false;
             integral=slope=0;

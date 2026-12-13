@@ -1,4 +1,4 @@
-Processing uno (platform: atmelavr; board: uno; framework: arduino)
+Processing uno (platform: atmelavr@5.3.0; board: uno; framework: arduino)
 --------------------------------------------------------------------------------
 Verbose mode can be enabled via `-v, --verbose` option
 CONFIGURATION: https://docs.platformio.org/page/boards/atmelavr/uno.html
@@ -47,6 +47,6 @@ Linking .pio\build\uno\firmware.elf
 Checking size .pio\build\uno\firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
 RAM:   [=         ]  11.7% (used 240 bytes from 2048 bytes)
-Flash: [==        ]  18.2% (used 5858 bytes from 32256 bytes)
+Flash: [==        ]  18.5% (used 5964 bytes from 32256 bytes)
 Building .pio\build\uno\firmware.hex
-========================= [SUCCESS] Took 5.58 seconds =========================
+========================= [SUCCESS] Took 4.48 seconds =========================
