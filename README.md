@@ -1,4 +1,20 @@
 # LinePilot-MK11
+
+**Six-sensor line-following robot**
+
+Arduino Uno, L298N, PID control and EEPROM calibration.
+
+![Six-sensor line-following robot — project output](response.png)
+
+Synthetic control response; firmware compiled, reconstructed hardware not bench-tested.
+
+## Project files
+
+[Firmware](src/) · [Wiring](schematic.svg) · [BOM](bom.csv) · [Response data](response.csv) · [Build log](build.log)
+
+<details>
+<summary>Technical notes, build instructions and validation</summary>
+
 Abul Bashar Foysal · ATmega328P differential-drive line follower
 
 Reconstruction from a previous build. This revision has no bench data.
@@ -31,3 +47,5 @@ After losing a previously tracked stripe, reacquisition must occur before 700 ms
 ## Source checks
 
 Install Python 3.12 or later and a host GCC toolchain or Zig 0.14.1. Run `python verify.py` in this directory. The [GitHub workflow](.github/workflows/checks.yml) runs the same host checks. Hardware verification is separate.
+
+</details>
