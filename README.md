@@ -2,13 +2,23 @@
 
 A reconstructed controller for a university contest robot uses six reflectance sensors to estimate stripe position and steer two motors independently.
 
+## Original contest robot
+
+<p align="center">
+  <img src="Images/original-robot.jpg" width="320" alt="Top view of the two-wheel robot with a Nano controller, motor driver and battery pack">
+</p>
+
+The original robot used a Nano board. The wiring diagram and firmware below target an Arduino Uno, so the pin assignments describe the reconstruction only.
+
+## Reconstructed controller
+
 **Arduino Uno · L298N · PlatformIO**
 
 ![Reconstructed wiring. A buck converter supplies logic separately from the motor rail.](Hardware/schematic.svg)
 
 *Reconstructed wiring. A buck converter supplies logic separately from the motor rail.*
 
-## Results
+## Simulation results
 
 The synthetic plant shifts the stripe at 2.5 s. Across 500 updates the controller recovers to a final error of 0.00113 sensor pitches. The two wheel commands show how steering corrects the error.
 
